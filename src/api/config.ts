@@ -28,6 +28,15 @@ function read(key: ConfigKey): string {
   return value.trim();
 }
 
+/** Keep only the project origin so a pasted .../rest/v1 URL still signs in. */
+export function projectOrigin(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return url.replace(/\/+$/, '');
+  }
+}
+
 let cached: VaultConfig | null = null;
 
 export function getConfig(): VaultConfig {
@@ -40,7 +49,7 @@ export function getConfig(): VaultConfig {
   const missing = (Object.keys(values) as ConfigKey[]).filter((key) => !values[key]);
   if (missing.length > 0) throw new ConfigError(missing);
   cached = {
-    supabaseUrl: values.VITE_SUPABASE_URL,
+    supabaseUrl: projectOrigin(values.VITE_SUPABASE_URL),
     supabaseAnonKey: values.VITE_SUPABASE_ANON_KEY,
     phraseHash: values.VITE_VAULT_PHRASE_HASH.toLowerCase(),
   };

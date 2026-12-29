@@ -27,6 +27,7 @@ fi
 bold "Timeline Vault setup"
 echo "You need the Supabase Project URL and the publishable (anon) key from"
 echo "Supabase dashboard -> Project Settings -> API. Never use the service_role/secret key."
+echo "Use the Project URL only, like https://xxxx.supabase.co — not the /rest/v1 API URL."
 echo
 
 if [[ -f "$ENV_FILE" ]]; then
@@ -34,9 +35,24 @@ if [[ -f "$ENV_FILE" ]]; then
   [[ "$answer" =~ ^[Yy]$ ]] || { echo "Keeping the existing $ENV_FILE."; exit 0; }
 fi
 
-read -r -p "Supabase Project URL (https://xxxx.supabase.co): " url
-url="${url%/}"
-[[ "$url" =~ ^https://[^[:space:]]+$ ]] || fail "The URL must start with https://"
+# Accept the dashboard Project URL, or a pasted API URL such as .../rest/v1/.
+# The JS client needs only the origin: https://<project-ref>.supabase.co
+normalize_project_url() {
+  local raw="$1"
+  raw="${raw#"${raw%%[![:space:]]*}"}"
+  raw="${raw%"${raw##*[![:space:]]}"}"
+  raw="${raw%%\?*}"
+  raw="${raw%%#*}"
+  [[ "$raw" =~ ^https://[^/[:space:]]+ ]] || return 1
+  printf '%s' "${BASH_REMATCH[0]}"
+}
+
+read -r -p "Supabase Project URL (https://xxxx.supabase.co, no /rest/v1): " url
+normalized="$(normalize_project_url "$url")" || fail "The URL must start with https:// and look like https://xxxx.supabase.co"
+if [[ "$normalized" != "${url%/}" && "$normalized" != "$url" ]]; then
+  echo "Using Project URL $normalized (removed the extra path from the value you pasted)."
+fi
+url="$normalized"
 
 read -r -p "Supabase publishable / anon key: " key
 [[ -n "$key" ]] || fail "The key is required."
