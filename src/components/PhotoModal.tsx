@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { formatCapturedAt, fromDateTimeLocalValue, toDateTimeLocalValue } from '../lib/dates';
 import { useNotes } from '../hooks/useNotes';
 import { usePhotoActions, type TimelinePhoto } from '../hooks/useTimeline';
 import type { Note } from '../api/notes';
-import { rotateBy } from '../lib/rotation';
+import { rotateBy, type PhotoRotation } from '../lib/rotation';
 import DeleteConfirmModal from './DeleteConfirmModal';
 import OrientedPhoto from './OrientedPhoto';
 import { PinIcon, RotateLeftIcon, RotateRightIcon } from './icons';
@@ -25,9 +25,19 @@ export default function PhotoModal({
   const { notes } = useNotes(photo.id);
   const { hardDelete, updateMeta } = usePhotoActions();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [previewRotation, setPreviewRotation] = useState<PhotoRotation>(photo.rotation);
+
+  useEffect(() => {
+    setPreviewRotation(photo.rotation);
+  }, [photo.id, photo.rotation]);
 
   function rotate(delta: 90 | -90) {
-    updateMeta.mutate({ id: photo.id, update: { rotation: rotateBy(photo.rotation, delta) } });
+    const next = rotateBy(previewRotation, delta);
+    setPreviewRotation(next);
+    updateMeta.mutate(
+      { id: photo.id, update: { rotation: next } },
+      { onError: () => setPreviewRotation(photo.rotation) },
+    );
   }
 
   function confirmDelete() {
@@ -47,7 +57,7 @@ export default function PhotoModal({
       <div className="grid md:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
         <div className="relative flex items-center justify-center bg-black/90 md:min-h-[60vh]">
           {photo.url ? (
-            <OrientedPhoto src={photo.url} alt="" rotation={photo.rotation} fit="contain" onError={onImageError} />
+            <OrientedPhoto src={photo.url} alt="" rotation={previewRotation} fit="contain" onError={onImageError} />
           ) : (
             <p className="p-12 text-sm text-white/70">Image unavailable</p>
           )}
@@ -81,7 +91,12 @@ export default function PhotoModal({
         </div>
 
         <div className="flex flex-col gap-5 p-5">
-          <MetadataPanel photo={photo} nameOf={nameOf} />
+          <MetadataPanel
+            photo={photo}
+            nameOf={nameOf}
+            rotation={previewRotation}
+            onRotationChange={setPreviewRotation}
+          />
           <NotesThread photoId={photo.id} nameOf={nameOf} />
           <div className="mt-auto border-t border-line pt-4">
             <Button
@@ -111,7 +126,17 @@ export default function PhotoModal({
   );
 }
 
-function MetadataPanel({ photo, nameOf }: { photo: TimelinePhoto; nameOf: NameOf }) {
+function MetadataPanel({
+  photo,
+  nameOf,
+  rotation,
+  onRotationChange,
+}: {
+  photo: TimelinePhoto;
+  nameOf: NameOf;
+  rotation: PhotoRotation;
+  onRotationChange: (rotation: PhotoRotation) => void;
+}) {
   const { updateMeta } = usePhotoActions();
   const [editing, setEditing] = useState(false);
   const [dateValue, setDateValue] = useState('');
@@ -120,8 +145,14 @@ function MetadataPanel({ photo, nameOf }: { photo: TimelinePhoto; nameOf: NameOf
   function startEditing() {
     setDateValue(toDateTimeLocalValue(new Date(photo.capturedAt)));
     setLocation(photo.locationLabel ?? '');
+    onRotationChange(photo.rotation);
     updateMeta.reset();
     setEditing(true);
+  }
+
+  function cancelEditing() {
+    onRotationChange(photo.rotation);
+    setEditing(false);
   }
 
   function save(event: FormEvent) {
@@ -129,7 +160,7 @@ function MetadataPanel({ photo, nameOf }: { photo: TimelinePhoto; nameOf: NameOf
     const capturedAt = fromDateTimeLocalValue(dateValue);
     if (!capturedAt) return;
     updateMeta.mutate(
-      { id: photo.id, update: { capturedAt, locationLabel: location } },
+      { id: photo.id, update: { capturedAt, locationLabel: location, rotation } },
       { onSuccess: () => setEditing(false) },
     );
   }
@@ -157,12 +188,35 @@ function MetadataPanel({ photo, nameOf }: { photo: TimelinePhoto; nameOf: NameOf
             className={inputClass}
           />
         </label>
+        <div>
+          <span className="mb-1 block text-xs text-ink-muted">Orientation</span>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              className="!px-3"
+              disabled={updateMeta.isPending}
+              onClick={() => onRotationChange(rotateBy(rotation, -90))}
+              aria-label="Rotate left"
+            >
+              <RotateLeftIcon />
+            </Button>
+            <Button
+              variant="secondary"
+              className="!px-3"
+              disabled={updateMeta.isPending}
+              onClick={() => onRotationChange(rotateBy(rotation, 90))}
+              aria-label="Rotate right"
+            >
+              <RotateRightIcon />
+            </Button>
+          </div>
+        </div>
         <ErrorText>{updateMeta.error?.message}</ErrorText>
         <div className="flex gap-2">
           <Button type="submit" variant="primary" disabled={updateMeta.isPending || !fromDateTimeLocalValue(dateValue)}>
             {updateMeta.isPending ? 'Saving…' : 'Save'}
           </Button>
-          <Button onClick={() => setEditing(false)} disabled={updateMeta.isPending}>
+          <Button onClick={cancelEditing} disabled={updateMeta.isPending}>
             Cancel
           </Button>
         </div>
@@ -181,7 +235,7 @@ function MetadataPanel({ photo, nameOf }: { photo: TimelinePhoto; nameOf: NameOf
       )}
       <p className="text-xs text-ink-muted">Added by {nameOf(photo.uploadedBy)}</p>
       <button type="button" onClick={startEditing} className="text-xs text-accent hover:underline">
-        Edit date or location
+        Edit date, location, or orientation
       </button>
     </div>
   );

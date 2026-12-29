@@ -31,7 +31,7 @@ A private, desktop-first Progressive Web App (PWA) built for two partners to sto
 
 ## 4. Functional Requirements
 - **FR-1 (Auth):** Email/password login via Supabase Auth; public signups disabled; only users in `public.partners` can read or write anything.
-- **FR-2 (EXIF & Override):** Client-side `exifr` extraction of `DateTimeOriginal` and `OffsetTimeOriginal`; editable date/time override before upload and afterwards from the photo detail modal.
+- **FR-2 (EXIF & Override):** Client-side `exifr` extraction of `DateTimeOriginal` and `OffsetTimeOriginal`; editable date/time override before upload and afterwards from the photo detail modal, including rotation while editing date or location.
 - **FR-3 (Conversion & Compression):** Convert HEIC with `heic2any` (loaded on demand); resize/compress client-side (max width `1600px`, JPEG ~0.8 quality), which strips all EXIF including GPS before upload.
 - **FR-4 (Timeline & Notes):** Newest-first sort, Month/Year headers, optional location label, saved photo rotation for sideways images, and per-photo notes attributed to `author_id` with "edited by" attribution from `updated_by`.
 - **FR-5 (Hard Delete):** Two-step confirmation; Storage removal before DB delete; user-visible error handling if either step fails.
