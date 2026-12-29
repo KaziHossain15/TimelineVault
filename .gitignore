@@ -1,0 +1,23 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Private content
+*.heic
+*.HEIC
+*.jpg
+*.jpeg
+*.JPG
+*.png
+!public/**/*.png
+*.sql.dump
+supabase/seed_partners.sql
+
+.DS_Store
+*.log
