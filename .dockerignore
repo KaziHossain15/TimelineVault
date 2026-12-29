@@ -1,0 +1,16 @@
+node_modules
+dist
+dev-dist
+coverage
+.git
+.env
+.env.*
+!.env.example
+supabase/seed_partners.sql
+*.heic
+*.HEIC
+*.jpg
+*.jpeg
+*.JPG
+docs
+*.md

@@ -1,0 +1,11 @@
+name: timeline-vault
+
+services:
+  vault:
+    build: .
+    image: timeline-vault:local
+    env_file: .env.local
+    ports:
+      # Loopback only: never reachable from the LAN.
+      - "127.0.0.1:5173:80"
+    restart: unless-stopped
