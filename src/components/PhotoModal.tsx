@@ -3,8 +3,10 @@ import { formatCapturedAt, fromDateTimeLocalValue, toDateTimeLocalValue } from '
 import { useNotes } from '../hooks/useNotes';
 import { usePhotoActions, type TimelinePhoto } from '../hooks/useTimeline';
 import type { Note } from '../api/notes';
+import { rotateBy } from '../lib/rotation';
 import DeleteConfirmModal from './DeleteConfirmModal';
-import { PinIcon } from './icons';
+import OrientedPhoto from './OrientedPhoto';
+import { PinIcon, RotateLeftIcon, RotateRightIcon } from './icons';
 import { Button, ErrorText, Modal, Spinner, inputClass } from './ui';
 
 type NameOf = (userId: string | null | undefined) => string;
@@ -21,8 +23,12 @@ export default function PhotoModal({
   onClose: () => void;
 }) {
   const { notes } = useNotes(photo.id);
-  const { hardDelete } = usePhotoActions();
+  const { hardDelete, updateMeta } = usePhotoActions();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  function rotate(delta: 90 | -90) {
+    updateMeta.mutate({ id: photo.id, update: { rotation: rotateBy(photo.rotation, delta) } });
+  }
 
   function confirmDelete() {
     hardDelete.mutate(
@@ -39,11 +45,38 @@ export default function PhotoModal({
   return (
     <Modal title={formatCapturedAt(photo.capturedAt)} onClose={onClose} wide>
       <div className="grid md:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)]">
-        <div className="flex items-center justify-center bg-black/90 md:min-h-[60vh]">
+        <div className="relative flex items-center justify-center bg-black/90 md:min-h-[60vh]">
           {photo.url ? (
-            <img src={photo.url} alt="" onError={onImageError} className="max-h-[75vh] w-full object-contain" />
+            <OrientedPhoto src={photo.url} alt="" rotation={photo.rotation} fit="contain" onError={onImageError} />
           ) : (
             <p className="p-12 text-sm text-white/70">Image unavailable</p>
+          )}
+          {photo.url && (
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
+              <Button
+                variant="secondary"
+                className="!px-3 bg-black/60 text-white hover:bg-black/80"
+                disabled={updateMeta.isPending}
+                onClick={() => rotate(-90)}
+                aria-label="Rotate left"
+              >
+                <RotateLeftIcon />
+              </Button>
+              <Button
+                variant="secondary"
+                className="!px-3 bg-black/60 text-white hover:bg-black/80"
+                disabled={updateMeta.isPending}
+                onClick={() => rotate(90)}
+                aria-label="Rotate right"
+              >
+                <RotateRightIcon />
+              </Button>
+            </div>
+          )}
+          {updateMeta.error && (
+            <p className="absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-xs text-white">
+              {updateMeta.error.message}
+            </p>
           )}
         </div>
 

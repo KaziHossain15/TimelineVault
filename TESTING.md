@@ -1,7 +1,7 @@
 # Testing Plan
 
 ## 1. Automated
-- **Unit tests (`npm test`, Vitest):** `src/lib/*` — capture-time resolution and offsets, Month/Year grouping, date input round-trips, phrase normalization/hashing, compression options.
+- **Unit tests (`npm test`, Vitest):** `src/lib/*` — capture-time resolution and offsets, Month/Year grouping, date input round-trips, phrase normalization/hashing, compression options, photo rotation wrapping.
 - **Access-policy script (`npm run check:rls`):** `scripts/check-rls.mjs` signs in with a third test account that is **not** in `public.partners` and also runs anonymously; it must see zero rows in `photos`, `notes`, and `partners`, and be denied on inserts and `timeline` uploads.
 - **Type check & build:** `npx tsc --noEmit` and `npm run build`.
 
@@ -17,6 +17,7 @@
 - **Batch Failure:** Go offline mid-batch; verify failed files show Retry and succeed after reconnecting.
 - **Hard Delete:** Delete a photo with attached notes; confirm Storage object is removed, `photos` row is deleted, and `notes` cascade-delete with no orphaned files.
 - **Note Editing:** Partner B edits Partner A’s note; verify "edited by" shows Partner B.
+- **Rotation:** Rotate a sideways photo in Upload Review and again in the photo detail modal; reload and confirm both partners still see the saved orientation.
 
 ## 4. UX, Session & Docker Verification (Manual)
 - **Phrase Gate:** Asked once per session after login; wrong phrase rejected; case and spacing ignored.

@@ -5,6 +5,7 @@ import { compressForUpload, readImageSize } from '../lib/compress';
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from '../lib/dates';
 import { readCapturedAt } from '../lib/exif';
 import { convertHeicToJpeg, isHeic } from '../lib/heic';
+import type { PhotoRotation } from '../lib/rotation';
 import { queryKeys } from './queryKeys';
 
 export type UploadStatus = 'preparing' | 'ready' | 'uploading' | 'done' | 'failed';
@@ -19,6 +20,7 @@ export interface UploadItem {
   /** datetime-local value; prefilled from EXIF, required when EXIF is missing. */
   dateValue: string;
   location: string;
+  rotation: PhotoRotation;
   error: string | null;
 }
 
@@ -84,6 +86,7 @@ export function useUploadQueue() {
           exifCapturedAt: null,
           dateValue: '',
           location: '',
+          rotation: 0,
           error: null,
         });
       }
@@ -110,7 +113,7 @@ export function useUploadQueue() {
       patch(item.id, { status: 'uploading', error: null });
       try {
         const compressed = await compressForUpload(internal.source);
-        await createPhoto({ file: compressed, capturedAt, locationLabel: item.location });
+        await createPhoto({ file: compressed, capturedAt, locationLabel: item.location, rotation: item.rotation });
         patch(item.id, { status: 'done' });
         return true;
       } catch (error) {

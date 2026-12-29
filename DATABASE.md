@@ -17,6 +17,7 @@ Rows are inserted by hand in the dashboard (see `supabase/seed_partners.example.
 - `location_label` (`text`, nullable) — optional place label
 - `uploaded_by` (`uuid`, not null, FK -> `auth.users.id`)
 - `is_milestone` (`boolean`, not null, default `false`) — no UI yet
+- `rotation` (`smallint`, not null, default `0`) — display orientation: `0`, `90`, `180`, or `270`
 - `created_at` (`timestamptz`, not null, default `now()`)
 
 ### `public.notes`

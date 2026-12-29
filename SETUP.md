@@ -39,6 +39,7 @@ Open **SQL Editor**. For each file below, copy the whole file, paste it, and cli
 | 1 | [`supabase/001_tables.sql`](supabase/001_tables.sql) | Creates tables, indexes, `is_partner()`, and edit triggers |
 | 2 | [`supabase/002_policies.sql`](supabase/002_policies.sql) | Turns on row-level security so only partners can read or write |
 | 3 | [`supabase/003_storage.sql`](supabase/003_storage.sql) | Creates the private `timeline` bucket and storage policies |
+| 4 | [`supabase/004_rotation.sql`](supabase/004_rotation.sql) | Adds photo rotation. Required on projects created before this column existed |
 
 These files are safe to re-run. If a run fails, fix that file and run it again. Do not skip ahead: `002` and `003` need `is_partner()` from `001`.
 

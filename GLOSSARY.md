@@ -34,6 +34,10 @@ _Avoid_: Photo date, upload date, taken date
 An optional, hand-typed place name for a Photo.
 _Avoid_: GPS, coordinates, place
 
+**Rotation**:
+The saved orientation of a Photo, in quarter turns, so a sideways image can be shown upright.
+_Avoid_: Spin, flip, transform
+
 **Milestone**:
 A Photo marked as a significant moment in the relationship.
 _Avoid_: Highlight, favorite, starred

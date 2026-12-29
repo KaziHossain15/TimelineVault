@@ -1,7 +1,9 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { formatCapturedAt } from '../lib/dates';
 import { hasValidDate, useUploadQueue, type UploadItem } from '../hooks/useUploadQueue';
-import { UploadIcon } from './icons';
+import { rotateBy } from '../lib/rotation';
+import { RotateLeftIcon, RotateRightIcon, UploadIcon } from './icons';
+import OrientedPhoto from './OrientedPhoto';
 import { Button, ErrorText, Modal, Spinner, inputClass } from './ui';
 
 const STATUS_TEXT: Record<UploadItem['status'], string> = {
@@ -75,6 +77,7 @@ export default function UploadModal({ onClose }: { onClose: () => void }) {
                 item={item}
                 onDate={(dateValue) => patch(item.id, { dateValue })}
                 onLocation={(location) => patch(item.id, { location })}
+                onRotate={(delta) => patch(item.id, { rotation: rotateBy(item.rotation, delta) })}
                 onRemove={() => remove(item.id)}
                 onRetry={() => void retry(item.id)}
               />
@@ -112,12 +115,14 @@ function UploadRow({
   item,
   onDate,
   onLocation,
+  onRotate,
   onRemove,
   onRetry,
 }: {
   item: UploadItem;
   onDate: (value: string) => void;
   onLocation: (value: string) => void;
+  onRotate: (delta: 90 | -90) => void;
   onRemove: () => void;
   onRetry: () => void;
 }) {
@@ -128,9 +133,9 @@ function UploadRow({
 
   return (
     <li className="flex gap-4 p-3">
-      <div className="size-20 shrink-0 overflow-hidden rounded-xl bg-elevated">
+      <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-elevated">
         {item.previewUrl ? (
-          <img src={item.previewUrl} alt="" className="size-full object-cover" />
+          <OrientedPhoto src={item.previewUrl} alt="" rotation={item.rotation} fit="cover" className="size-full" />
         ) : (
           <div className="flex size-full items-center justify-center">
             {item.status === 'preparing' && <Spinner label="" />}
@@ -198,6 +203,16 @@ function UploadRow({
         {item.error && <ErrorText>{item.error}</ErrorText>}
 
         <div className="flex gap-2">
+          {editable && item.previewUrl && (
+            <>
+              <Button variant="ghost" className="!px-2 !py-1 text-xs" onClick={() => onRotate(-90)} aria-label="Rotate left">
+                <RotateLeftIcon className="size-4" />
+              </Button>
+              <Button variant="ghost" className="!px-2 !py-1 text-xs" onClick={() => onRotate(90)} aria-label="Rotate right">
+                <RotateRightIcon className="size-4" />
+              </Button>
+            </>
+          )}
           {item.status === 'failed' && (
             <Button
               variant="secondary"

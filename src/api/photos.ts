@@ -1,5 +1,6 @@
 import { apiError, getSupabase, requireUserId } from './client';
 import type { Database } from './database.types';
+import { normalizeRotation, type PhotoRotation } from '../lib/rotation';
 import { removeStorageObjects, uploadTimelinePhoto } from './storage';
 
 type PhotoRow = Database['public']['Tables']['photos']['Row'];
@@ -11,6 +12,7 @@ export interface Photo {
   locationLabel: string | null;
   uploadedBy: string;
   isMilestone: boolean;
+  rotation: PhotoRotation;
   createdAt: string;
 }
 
@@ -28,12 +30,14 @@ export interface NewPhoto {
   file: Blob;
   capturedAt: Date;
   locationLabel?: string | null;
+  rotation?: PhotoRotation;
 }
 
 export interface PhotoMetaUpdate {
   capturedAt?: Date;
   locationLabel?: string | null;
   isMilestone?: boolean;
+  rotation?: PhotoRotation;
 }
 
 export type HardDeleteStep = 'storage' | 'database';
@@ -60,6 +64,7 @@ function toPhoto(row: PhotoRow): Photo {
     locationLabel: row.location_label,
     uploadedBy: row.uploaded_by,
     isMilestone: row.is_milestone,
+    rotation: normalizeRotation(row.rotation),
     createdAt: row.created_at,
   };
 }
@@ -98,7 +103,7 @@ export async function listPhotos({
 }
 
 /** Uploads the compressed file, then inserts the row; removes the file again if the insert fails. */
-export async function createPhoto({ file, capturedAt, locationLabel }: NewPhoto): Promise<Photo> {
+export async function createPhoto({ file, capturedAt, locationLabel, rotation }: NewPhoto): Promise<Photo> {
   const userId = await requireUserId();
   const storagePath = `photos/${crypto.randomUUID()}.jpg`;
 
@@ -111,6 +116,7 @@ export async function createPhoto({ file, capturedAt, locationLabel }: NewPhoto)
       captured_at: capturedAt.toISOString(),
       location_label: cleanLabel(locationLabel),
       uploaded_by: userId,
+      rotation: normalizeRotation(rotation),
     })
     .select('*')
     .single();
@@ -127,6 +133,7 @@ export async function updatePhotoMeta(id: string, update: PhotoMetaUpdate): Prom
   if (update.capturedAt) patch.captured_at = update.capturedAt.toISOString();
   if (update.locationLabel !== undefined) patch.location_label = cleanLabel(update.locationLabel);
   if (update.isMilestone !== undefined) patch.is_milestone = update.isMilestone;
+  if (update.rotation !== undefined) patch.rotation = normalizeRotation(update.rotation);
 
   const { data, error } = await getSupabase().from('photos').update(patch).eq('id', id).select('*').single();
   if (error) throw apiError('Could not update the photo', error);

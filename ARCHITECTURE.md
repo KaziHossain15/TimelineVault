@@ -35,6 +35,7 @@ src/
     Header.tsx
     TimelineFeed.tsx
     PhotoCard.tsx
+    OrientedPhoto.tsx
     PhotoModal.tsx
     UploadModal.tsx
     DeleteConfirmModal.tsx
@@ -50,6 +51,7 @@ src/
     heic.ts            # On-demand HEIC -> JPEG conversion
     compress.ts        # Client-side resize/JPEG compression (strips EXIF/GPS)
     dates.ts           # Month/Year grouping, capture-time resolution, date input helpers
+    rotation.ts        # Quarter-turn photo orientation
     phrase.ts          # Phrase normalization + SHA-256 comparison
   App.tsx
   main.tsx
@@ -65,7 +67,7 @@ UI components never call `supabase.from()` or `supabase.storage` directly; all b
 
 - **`src/api/config.ts` / `client.ts`:** Read `window.__VAULT_CONFIG__` (from `/config.js`, written by the container at startup) and fall back to `import.meta.env` during `npm run dev`. Only `VITE_SUPABASE_URL`, the publishable/anon key, and the phrase hash are used—never `service_role`.
 - **`src/api/storage.ts`:** Handles private `timeline` bucket uploads (`uploadTimelinePhoto(file, path)`), batch signed URL generation (`getSignedUrls(paths, ttlSeconds)`), and object removal (`removeStorageObjects(paths)`).
-- **`src/api/photos.ts`:** Implements `listPhotos({ cursor, limit })` (keyset pagination on `captured_at DESC, id DESC`), `createPhoto()` (removes the uploaded object if the row insert fails), `updatePhotoMeta()`, and `hardDeletePhoto(id, storagePath)`—removing the Storage object via `storage.ts` first, then deleting the `public.photos` row so `public.notes` (`ON DELETE CASCADE`) cleans up without orphaned files.
+- **`src/api/photos.ts`:** Implements `listPhotos({ cursor, limit })` (keyset pagination on `captured_at DESC, id DESC`), `createPhoto()` (removes the uploaded object if the row insert fails), `updatePhotoMeta()` (including `rotation`), and `hardDeletePhoto(id, storagePath)`—removing the Storage object via `storage.ts` first, then deleting the `public.photos` row so `public.notes` (`ON DELETE CASCADE`) cleans up without orphaned files.
 - **`src/api/notes.ts`:** Implements `listNotesByPhoto(photoId)`, `addNote(photoId, content)`, and `updateNote(noteId, content)`.
 - **`src/api/partners.ts`:** Implements `listPartners()` for display names.
 

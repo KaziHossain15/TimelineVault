@@ -13,8 +13,19 @@ create table if not exists public.photos (
   location_label text,
   uploaded_by uuid not null references auth.users (id),
   is_milestone boolean not null default false,
+  rotation smallint not null default 0 check (rotation in (0, 90, 180, 270)),
   created_at timestamptz not null default now()
 );
+
+-- Existing projects created before rotation existed: add the column if missing.
+alter table public.photos
+  add column if not exists rotation smallint not null default 0;
+
+alter table public.photos
+  drop constraint if exists photos_rotation_check;
+
+alter table public.photos
+  add constraint photos_rotation_check check (rotation in (0, 90, 180, 270));
 
 create table if not exists public.notes (
   id uuid primary key default gen_random_uuid(),

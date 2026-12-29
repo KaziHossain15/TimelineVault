@@ -17,6 +17,7 @@ export interface Database {
           location_label: string | null;
           uploaded_by: string;
           is_milestone: boolean;
+          rotation: number;
           created_at: string;
         };
         Insert: {
@@ -26,12 +27,14 @@ export interface Database {
           location_label?: string | null;
           uploaded_by: string;
           is_milestone?: boolean;
+          rotation?: number;
           created_at?: string;
         };
         Update: {
           captured_at?: string;
           location_label?: string | null;
           is_milestone?: boolean;
+          rotation?: number;
         };
         Relationships: [];
       };
