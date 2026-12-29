@@ -1,0 +1,3 @@
+# Partners table instead of hardcoded UUIDs in RLS
+
+The two allowed accounts live in a `public.partners` table, and every Postgres and Storage policy calls a `security definer` function `public.is_partner()` instead of listing UUIDs inline. Hardcoding the UUIDs would mean the setup SQL could never be committed (real UUIDs must stay out of the repo) and every policy would need editing to swap an account; with the table, all SQL in `supabase/` is committable and the only manual step is inserting two rows in the dashboard. The table also holds each Partner's display name. Clients have no write policy on `partners`, so the allowlist can only change from the dashboard.

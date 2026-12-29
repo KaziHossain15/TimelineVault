@@ -1,0 +1,3 @@
+# Laptop-only: each Partner runs the Vault in Docker on loopback
+
+Each Partner runs the same Docker image on their own laptop, bound to `127.0.0.1:5173`, and both connect to one shared Supabase project. The original spec also wanted iPhone Safari Home Screen installs, but a phone cannot reach a laptop's loopback address and a PWA needs HTTPS on anything other than localhost; the alternatives (a public static host, or a Tailscale/HTTPS tunnel) were rejected to keep the Vault off the public internet and the setup simple. As a result the layout is desktop-first, and the PWA exists only for "Install app" in Chrome or Edge on localhost.
