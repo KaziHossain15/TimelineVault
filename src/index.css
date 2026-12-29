@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #faf7f5;
+  --surface: #ffffff;
+  --elevated: #f3ece8;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --accent: #be123c;
+  --destructive: #b91c1c;
+  --line: #e7e0dc;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0f0e11;
+  --surface: #18161c;
+  --elevated: #23202a;
+  --ink: #f5f2f7;
+  --ink-muted: #a8a2b3;
+  --accent: #fb7185;
+  --destructive: #f87171;
+  --line: #2d2936;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-line: var(--line);
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+@theme {
+  --animate-card-in: card-in 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-heart-beat: heart-beat 1.4s ease-in-out infinite;
+  --animate-fade-in: fade-in 200ms ease-out both;
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes heart-beat {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    15% {
+      transform: scale(1.15);
+    }
+    30% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}
