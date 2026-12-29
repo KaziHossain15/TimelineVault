@@ -6,6 +6,22 @@ A private photo timeline for two. Runs in Docker on each partner's laptop at `ht
 
 Follow **[SETUP.md](SETUP.md)** for the full walkthrough: create the Supabase project, add the two partners, run `./scripts/setup.sh` on each laptop, and open the vault.
 
+## Photo caching considerations
+
+Photos are private. They load through 1-hour signed links, and the service worker caches only the app shell. Do not cache photos, signed URLs, or Supabase responses in the service worker.
+
+If the timeline later feels slow, or free-tier bandwidth becomes a concern, a client cache can help. Signed links change when they refresh, so the browser may download the same JPEG again even though the file did not change.
+
+If you add a cache later:
+
+- Keep it in memory, not in Cache Storage or IndexedDB, unless you also have a clear private-data policy.
+- Key it by `storage_path`, not by the signed URL.
+- Reuse the downloaded blob when a signed link is refreshed.
+- Clear cached photos on sign-out and hard delete.
+- Leave the service worker as app-shell only.
+
+For two people on laptops, with 30 photos loaded at a time, the current setup is enough until scrolling or reloads feel wasteful.
+
 ## Development
 ```sh
 npm install
