@@ -6,7 +6,19 @@ A private photo timeline for two. Runs in Docker on each partner's laptop at `ht
 
 Follow **[SETUP.md](SETUP.md)** for the full walkthrough: create the Supabase project, add the two partners, run `./scripts/setup.sh` on each laptop, and open the vault.
 
-## Photo caching considerations
+## Tech stack
+
+- **App:** React 19, TypeScript, Vite, Tailwind CSS
+- **Data fetching:** TanStack Query
+- **Backend:** Supabase Auth, Postgres, and private Storage
+- **Media:** `exifr`, `heic2any`, `browser-image-compression`
+- **PWA:** `vite-plugin-pwa` (app shell only)
+- **Hosting:** Docker, Node 22 Alpine build, nginx 1.27 Alpine, loopback `127.0.0.1:5173`
+- **Tests:** Vitest, plus `scripts/check-rls.mjs` for access-policy checks
+
+## Future considerations
+
+### Photo caching
 
 Photos are private. They load through 1-hour signed links, and the service worker caches only the app shell. Do not cache photos, signed URLs, or Supabase responses in the service worker.
 
